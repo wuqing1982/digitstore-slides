@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DigitStore 数字产品站</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Sans:wght@300;400&display=swap" rel="stylesheet">
+  <style>
+    /* === RESET & BASE === */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* === VIEWPORT BASE (MUST INCLUDE) === */
+    html {
+      scroll-snap-type: y mandatory;
+      scroll-behavior: smooth;
+    }
+    html, body {
+      height: 100%;
+      overflow-x: hidden;
+    }
+    body {
+      font-family: 'IBM Plex Sans', sans-serif;
+      font-weight: 300;
+      background: #0f0f0f;
+      color: #e8e4df;
+    }
+    .slide {
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      scroll-snap-align: start;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+    .slide-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      max-height: 100%;
+      overflow: hidden;
+      padding: var(--slide-padding);
+    }
+    :root {
+      --title-size: clamp(2rem, 6vw, 5rem);
+      --h2-size: clamp(1.5rem, 4vw, 3rem);
+      --h3-size: clamp(1.1rem, 2.5vw, 1.75rem);
+      --body-size: clamp(0.85rem, 1.8vw, 1.2rem);
+      --small-size: clamp(0.65rem, 1vw, 0.875rem);
+      --slide-padding: clamp(2rem, 5vw, 5rem);
+      --content-gap: clamp(1rem, 3vw, 3rem);
+      --element-gap: clamp(0.5rem, 1.5vw, 1.5rem);
+      /* Dark Botanical palette */
+      --bg-primary: #0f0f0f;
+      --text-primary: #e8e4df;
+      --text-secondary: #9a9590;
+      --accent-warm: #d4a574;
+      --accent-pink: #e8b4b8;
+      --accent-gold: #c9b896;
+    }
+
+    /* === NAVIGATION === */
+    .nav-dots {
+      position: fixed;
+      right: clamp(1rem, 2vw, 2rem);
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      z-index: 100;
+    }
+    .nav-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .nav-dot.active {
+      background: var(--accent-warm);
+      transform: scale(1.4);
+    }
+    .slide-number {
+      position: fixed;
+      bottom: clamp(1rem, 2vw, 2rem);
+      right: clamp(1rem, 2vw, 2rem);
+      font-family: 'Cormorant', serif;
+      font-size: var(--small-size);
+      color: var(--text-secondary);
+      letter-spacing: 0.1em;
+      z-index: 100;
+    }
+    .keyboard-hint {
+      position: fixed;
+      bottom: clamp(1rem, 2vw, 2rem);
+      left: clamp(1rem, 2vw, 2rem);
+      font-size: var(--small-size);
+      color: var(--text-secondary);
+      z-index: 100;
+    }
+    .keyboard-hint kbd {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 4px;
+      padding: 2px 6px;
+      font-family: inherit;
+    }
+
+    /* === TYPOGRAPHY === */
+    h1 {
+      font-family: 'Cormorant', serif;
+      font-weight: 600;
+      font-size: var(--title-size);
+      line-height: 1.1;
+      color: var(--text-primary);
+    }
+    h2 {
+      font-family: 'Cormorant', serif;
+      font-weight: 600;
+      font-size: var(--h2-size);
+      line-height: 1.2;
+      color: var(--text-primary);
+    }
+    h3 {
+      font-family: 'Cormorant', serif;
+      font-weight: 400;
+      font-style: italic;
+      font-size: var(--h3-size);
+      color: var(--accent-warm);
+    }
+    p, li {
+      font-size: var(--body-size);
+      line-height: 1.6;
+      color: var(--text-primary);
+    }
+    .subtitle {
+      font-family: 'IBM Plex Sans', sans-serif;
+      font-weight: 300;
+      font-size: var(--h3-size);
+      color: var(--text-secondary);
+      margin-top: var(--element-gap);
+    }
+
+    /* === DECORATIVE ABSTRACT SHAPES === */
+    .shape-blur-1 {
+      position: absolute;
+      width: clamp(200px, 40vw, 500px);
+      height: clamp(200px, 40vw, 500px);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(212,165,116,0.15) 0%, transparent 70%);
+      filter: blur(60px);
+      pointer-events: none;
+    }
+    .shape-blur-2 {
+      position: absolute;
+      width: clamp(150px, 30vw, 400px);
+      height: clamp(150px, 30vw, 400px);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(232,180,184,0.1) 0%, transparent 70%);
+      filter: blur(80px);
+      pointer-events: none;
+    }
+    .shape-blur-3 {
+      position: absolute;
+      width: clamp(100px, 20vw, 250px);
+      height: clamp(100px, 20vw, 250px);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(201,184,150,0.12) 0%, transparent 70%);
+      filter: blur(50px);
+      pointer-events: none;
+    }
+    .accent-line {
+      position: absolute;
+      width: 1px;
+      height: clamp(60px, 15vh, 120px);
+      background: linear-gradient(to bottom, transparent, var(--accent-warm), transparent);
+      pointer-events: none;
+    }
+
+    /* === SLIDE 1: TITLE === */
+    .slide-title .shape-blur-1 { top: -5%; right: -10%; }
+    .slide-title .shape-blur-2 { bottom: -10%; left: -5%; }
+    .slide-title .shape-blur-3 { top: 40%; left: 50%; }
+    .slide-title .accent-line { top: var(--slide-padding); left: calc(var(--slide-padding) + 4rem); }
+    .slide-title .slide-content {
+      align-items: flex-start;
+      text-align: left;
+    }
+    .slide-title h1 {
+      max-width: 12ch;
+      animation: fadeUp 1s ease-out 0.2s both;
+    }
+    .slide-title .subtitle {
+      max-width: 40ch;
+      animation: fadeUp 1s ease-out 0.5s both;
+    }
+    .slide-title .tagline {
+      margin-top: var(--content-gap);
+      font-family: 'Cormorant', serif;
+      font-style: italic;
+      font-size: var(--h3-size);
+      color: var(--accent-pink);
+      animation: fadeUp 1s ease-out 0.8s both;
+    }
+
+    /* === SLIDE 2: WHAT WE DO === */
+    .slide-what .shape-blur-1 { top: 10%; left: -10%; }
+    .slide-what .shape-blur-2 { bottom: 0%; right: -5%; }
+    .slide-what .slide-content { align-items: center; text-align: center; }
+    .slide-what h2 { max-width: 18ch; margin-bottom: var(--content-gap); }
+    .slide-what .what-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: clamp(1rem, 2vw, 2rem);
+      max-width: min(90vw, 900px);
+      width: 100%;
+    }
+    .what-card {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 12px;
+      padding: clamp(1rem, 2vw, 2rem);
+      text-align: center;
+    }
+    .what-card .icon {
+      font-size: clamp(1.5rem, 3vw, 2.5rem);
+      margin-bottom: 0.5rem;
+    }
+    .what-card h3 {
+      font-size: var(--body-size);
+      font-style: normal;
+      font-weight: 400;
+      color: var(--accent-gold);
+      margin-bottom: 0.3rem;
+    }
+    .what-card p {
+      font-size: var(--small-size);
+      color: var(--text-secondary);
+    }
+
+    /* === SLIDE 3: FEATURES === */
+    .slide-features .shape-blur-1 { top: -5%; right: 20%; }
+    .slide-features .shape-blur-2 { bottom: 10%; left: -5%; }
+    .slide-features .slide-content {
+      align-items: flex-start;
+      flex-direction: row;
+      gap: var(--content-gap);
+    }
+    .features-left {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .features-left h2 { margin-bottom: var(--content-gap); }
+    .features-right {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: var(--element-gap);
+      justify-content: center;
+    }
+    .feature-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+      padding: clamp(0.5rem, 1vw, 1rem);
+      border-left: 2px solid var(--accent-warm);
+      background: rgba(255,255,255,0.02);
+    }
+    .feature-item .num {
+      font-family: 'Cormorant', serif;
+      font-size: var(--h3-size);
+      color: var(--accent-gold);
+      font-weight: 600;
+      min-width: 2ch;
+    }
+    .feature-item p { font-size: var(--small-size); }
+
+    /* === SLIDE 4: TEAM === */
+    .slide-team .shape-blur-1 { top: 20%; right: -10%; }
+    .slide-team .shape-blur-2 { bottom: -10%; left: 20%; }
+    .slide-team .slide-content { align-items: center; text-align: center; }
+    .slide-team h2 { margin-bottom: var(--content-gap); }
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: clamp(1rem, 2vw, 2rem);
+      max-width: min(90vw, 1000px);
+      width: 100%;
+    }
+    .team-card {
+      text-align: center;
+    }
+    .team-avatar {
+      width: clamp(50px, 8vw, 80px);
+      height: clamp(50px, 8vw, 80px);
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-warm), var(--accent-pink));
+      margin: 0 auto clamp(0.5rem, 1vw, 1rem);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Cormorant', serif;
+      font-size: clamp(1.2rem, 2.5vw, 2rem);
+      font-weight: 600;
+      color: #0f0f0f;
+    }
+    .team-card h3 {
+      font-style: normal;
+      font-size: var(--body-size);
+      color: var(--text-primary);
+      margin-bottom: 0.2rem;
+    }
+    .team-card p {
+      font-size: var(--small-size);
+      color: var(--text-secondary);
+    }
+
+    /* === SLIDE 5: CONTACT === */
+    .slide-contact .shape-blur-1 { top: 10%; left: 30%; }
+    .slide-contact .shape-blur-2 { bottom: 10%; right: -5%; }
+    .slide-contact .shape-blur-3 { top: 60%; left: -5%; }
+    .slide-contact .slide-content { align-items: center; text-align: center; }
+    .slide-contact h2 { margin-bottom: var(--element-gap); }
+    .slide-contact .subtitle { margin-bottom: var(--content-gap); }
+    .contact-links {
+      display: flex;
+      gap: clamp(1rem, 2vw, 2rem);
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .contact-link {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: clamp(0.5rem, 1vw, 0.8rem) clamp(1rem, 2vw, 1.5rem);
+      border: 1px solid var(--accent-warm);
+      border-radius: 100px;
+      color: var(--accent-warm);
+      font-size: var(--body-size);
+      text-decoration: none;
+      transition: all 0.3s;
+    }
+    .contact-link:hover {
+      background: var(--accent-warm);
+      color: #0f0f0f;
+    }
+    .closing {
+      margin-top: var(--content-gap);
+      font-family: 'Cormorant', serif;
+      font-style: italic;
+      font-size: var(--h3-size);
+      color: var(--text-secondary);
+    }
+
+    /* === ANIMATIONS === */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+    .reveal {
+      opacity: 0;
+      animation: fadeUp 0.8s ease-out both;
+    }
+    .reveal:nth-child(1) { animation-delay: 0.1s; }
+    .reveal:nth-child(2) { animation-delay: 0.2s; }
+    .reveal:nth-child(3) { animation-delay: 0.3s; }
+    .reveal:nth-child(4) { animation-delay: 0.4s; }
+    .reveal:nth-child(5) { animation-delay: 0.5s; }
+    .reveal:nth-child(6) { animation-delay: 0.6s; }
+
+    /* === RESPONSIVE === */
+    @media (max-width: 768px) {
+      .what-grid { grid-template-columns: 1fr; }
+      .team-grid { grid-template-columns: repeat(2, 1fr); }
+      .slide-features .slide-content { flex-direction: column; }
+    }
+    @media (max-height: 700px) {
+      :root {
+        --slide-padding: clamp(1rem, 3vw, 2.5rem);
+        --content-gap: clamp(0.5rem, 1.5vw, 1.5rem);
+      }
+      .keyboard-hint { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+      }
+      html { scroll-behavior: auto; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation dots -->
+  <div class="nav-dots">
+    <div class="nav-dot active" onclick="scrollToSlide(0)"></div>
+    <div class="nav-dot" onclick="scrollToSlide(1)"></div>
+    <div class="nav-dot" onclick="scrollToSlide(2)"></div>
+    <div class="nav-dot" onclick="scrollToSlide(3)"></div>
+    <div class="nav-dot" onclick="scrollToSlide(4)"></div>
+  </div>
+  <div class="keyboard-hint"><kbd>↑</kbd><kbd>↓</kbd> 或 <kbd>Space</kbd> 翻页</div>
+
+  <!-- SLIDE 1: TITLE -->
+  <section class="slide slide-title" id="slide-0">
+    <div class="shape-blur-1"></div>
+    <div class="shape-blur-2"></div>
+    <div class="shape-blur-3"></div>
+    <div class="accent-line"></div>
+    <div class="slide-content">
+      <h1>DigitStore<br>数字产品站</h1>
+      <p class="subtitle">从商城到工作台的演进，构建可运行、可赚钱的系统</p>
+      <p class="tagline">— 让每一个想法都能落地</p>
+    </div>
+    <div class="slide-number">01 / 05</div>
+  </section>
+
+  <!-- SLIDE 2: WHAT WE DO -->
+  <section class="slide slide-what" id="slide-1">
+    <div class="shape-blur-1"></div>
+    <div class="shape-blur-2"></div>
+    <div class="slide-content">
+      <h2>我们做什么</h2>
+      <div class="what-grid">
+        <div class="what-card reveal">
+          <div class="icon">🛒</div>
+          <h3>数字商城</h3>
+          <p>软件产品的在线销售与交付</p>
+        </div>
+        <div class="what-card reveal">
+          <div class="icon">🤖</div>
+          <h3>Agent 系统</h3>
+          <p>自动化工作流与智能编排</p>
+        </div>
+        <div class="what-card reveal">
+          <div class="icon">📄</div>
+          <h3>文档管理</h3>
+          <p>OCR 识别与全文检索</p>
+        </div>
+      </div>
+    </div>
+    <div class="slide-number">02 / 05</div>
+  </section>
+
+  <!-- SLIDE 3: FEATURES -->
+  <section class="slide slide-features" id="slide-2">
+    <div class="shape-blur-1"></div>
+    <div class="shape-blur-2"></div>
+    <div class="slide-content">
+      <div class="features-left">
+        <h2>核心能力</h2>
+        <p class="subtitle">技术驱动，落地优先</p>
+      </div>
+      <div class="features-right">
+        <div class="feature-item reveal">
+          <span class="num">01</span>
+          <p><strong>全栈开发</strong> — Next.js + FastAPI + PostgreSQL，一站式技术方案</p>
+        </div>
+        <div class="feature-item reveal">
+          <span class="num">02</span>
+          <p><strong>Agent 编排</strong> — 三省六部工作流，多 Agent 协同执行</p>
+        </div>
+        <div class="feature-item reveal">
+          <span class="num">03</span>
+          <p><strong>飞书集成</strong> — 消息推送、文档协作、审批流打通</p>
+        </div>
+        <div class="feature-item reveal">
+          <span class="num">04</span>
+          <p><strong>论坛社区</strong> — Flarum 自部署，品牌社区运营</p>
+        </div>
+      </div>
+    </div>
+    <div class="slide-number">03 / 05</div>
+  </section>
+
+  <!-- SLIDE 4: TEAM -->
+  <section class="slide slide-team" id="slide-3">
+    <div class="shape-blur-1"></div>
+    <div class="shape-blur-2"></div>
+    <div class="slide-content">
+      <h2>团队成员</h2>
+      <div class="team-grid">
+        <div class="team-card reveal">
+          <div class="team-avatar">庆</div>
+          <h3>庆叔</h3>
+          <p>创始人 / 产品</p>
+        </div>
+        <div class="team-card reveal">
+          <div class="team-avatar">花</div>
+          <h3>花叔</h3>
+          <p>全栈工程师</p>
+        </div>
+        <div class="team-card reveal">
+          <div class="team-avatar">庚</div>
+          <h3>长庚</h3>
+          <p>后端 / 算法</p>
+        </div>
+        <div class="team-card reveal">
+          <div class="team-avatar">黄</div>
+          <h3>老黄</h3>
+          <p>DevOps</p>
+        </div>
+      </div>
+    </div>
+    <div class="slide-number">04 / 05</div>
+  </section>
+
+  <!-- SLIDE 5: CONTACT -->
+  <section class="slide slide-contact" id="slide-4">
+    <div class="shape-blur-1"></div>
+    <div class="shape-blur-2"></div>
+    <div class="shape-blur-3"></div>
+    <div class="slide-content">
+      <h2>联系我们</h2>
+      <p class="subtitle">有想法？来聊</p>
+      <div class="contact-links">
+        <a class="contact-link" href="https://yaoyuan.heqing.space" target="_blank">
+          🌐 DigitStore
+        </a>
+        <a class="contact-link" href="https://bbs.bestpractice.top" target="_blank">
+          💬 论坛社区
+        </a>
+      </div>
+      <p class="closing">让每一个想法都能落地</p>
+    </div>
+    <div class="slide-number">05 / 05</div>
+  </section>
+
+  <script>
+    // Scroll to slide
+    function scrollToSlide(index) {
+      document.getElementById('slide-' + index)?.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // Update active nav dot on scroll
+    const slides = document.querySelectorAll('.slide');
+    const dots = document.querySelectorAll('.nav-dot');
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const idx = entry.target.id.replace('slide-', '');
+          dots.forEach((d, i) => d.classList.toggle('active', i == idx));
+        }
+      });
+    }, { threshold: 0.5 });
+
+    slides.forEach(s => observer.observe(s));
+
+    // Keyboard navigation
+    document.addEventListener('keydown', (e) => {
+      const current = [...slides].findIndex(s => {
+        const rect = s.getBoundingClientRect();
+        return rect.top >= -100 && rect.top <= 100;
+      });
+      if (e.key === 'ArrowDown' || e.key === ' ' || e.key === 'PageDown') {
+        e.preventDefault();
+        scrollToSlide(Math.min(current + 1, slides.length - 1));
+      } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+        e.preventDefault();
+        scrollToSlide(Math.max(current - 1, 0));
+      }
+    });
+  </script>
+</body>
+</html>
